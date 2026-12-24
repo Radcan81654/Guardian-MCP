@@ -2,6 +2,21 @@
 
 单机、单个受信项目、每个专用 Run 一个状态目录。MCP stdio 负责查询与登记意图，前台 Supervisor 独立消费。**默认只读，不是已经打通的无人值守 Orca Bot。** 当前验证范围见 [测试报告](docs/TEST-REPORT.md)，宿主限制见 [能力普查](docs/CAPABILITIES.md)。
 
+## 运行环境
+
+已验证平台：macOS darwin arm64。Windows 未实测（A13 BLOCKED）。
+
+| 组件 | 版本 | 说明 |
+|---|---|---|
+| Node.js | **24.24.0** | 见 `.node-version`；测试使用内置 `node:sqlite`，不需要外部数据库 |
+| npm | **11.19.0** | 随 Node 24 分发；不要省略 optional dependencies |
+| Orca CLI | **1.4.316** | `orca --version` 核实；`local-live` 验证需要安装 |
+| DSH | **0.3.0-rc.1** | `dsh --version`；ACP stdio 适配层，真实派发的解阻前提之一 |
+| OMP | **18.13.1** | `omp --version`；默认模型为 claude-opus-5-5，非目标 Sol，真实 Review 链路待解阻 |
+| SQLite | **3.54.1** | Node 内建，无需单独安装 |
+
+其他版本未经测试。Node 26.x 预装于本机但项目锁定 24；通过版本管理器（fnm/nvm/volta）切换后再安装依赖。
+
 ## 本地安装与回归
 
 需要 Node **24.24.0 LTS**（`.node-version`）、npm、Git。选择该版本后在仓库根运行，macOS 终端与 Windows PowerShell 均可逐行执行：
