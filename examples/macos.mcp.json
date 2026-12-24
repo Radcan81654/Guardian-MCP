@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "guardian": {
+      "command": "/absolute/node/bin/node",
+      "args": ["/absolute/guardian/dist/src/cli/main.js", "serve", "/absolute/private/guardian-run"]
+    }
+  }
+}

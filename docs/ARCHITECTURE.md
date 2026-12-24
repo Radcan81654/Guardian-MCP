@@ -1,0 +1,9 @@
+# 架构决策
+
+- 单机 stdio + 独立前台 Supervisor。SDK 只处理请求；只读工具不消费邮件。运行态真相来自 Orca 原生任务和派发，不读宿主数据库、不实现第二个终端管理器、DAG 或模型客户端。插件和其他调度者不得在同一 Run 自动恢复。宿主执行边界是 `src/adapters/host.ts`，生产 CLI 只构造 Orca。测试替身不注册为可选后端。
+- 单一 scope/库，按所有者配置摘要锁住目标、预算、角色与检查项。`state.sqlite` schema 1：meta 含工作流 JSON、状态、阶段、检查点、历史报告和代际；attempts 保留任务映射及唯一活动索引；intents 按 scope/request 去重；approvals 按原生 ID 去重；history 只写审计元数据。`BEGIN IMMEDIATE` + FULL 同步，全局串行比每任务单写更严格。没有跨进程、跨宿主 exactly-once 承诺。
+- 写预检先核对自有 scope、当前 Task/Dispatch，再分类宿主观察。`BLOCKED` / `POLICY_BLOCKED` 是要提交的拒绝结果，不能当异常回滚，也不要求模型已知。阻塞、清除退避、登记请求、结算同派发排队中的审批/恢复意图与审计处于同一事务。并发旧读不得把已阻塞的工作流写回活动阶段；取消后仍允许对在途回执做对账。读取超时、错派发不构成终态证据。
+- `controller.sqlite` 持续独占事务，持锁跨越外部调用；代际和心跳不代替 OS 锁。先预留预算并持久化参数与 pending，再执行副作用，最后原子记回执和状态。意图执行期间崩溃时，下一持锁者置 unconfirmed，必须找到关联回执才能继续，不能按标题或相同工作区猜测。正常停止不影响业务进程。
+- `queued → developing → reviewing → testing → accepted`。每阶段一项串行原生任务，review 与 QA 各一次派发覆盖该类全部必测项；绑定会话与实测路由，要求 DSH/OMP 模型不同。只有独立有效产品缺陷进入 repairing，重新冻结后从 reviewing 开始；缺项、执行失败、平台不符和预算耗尽阻塞。取消不撤销在途外部动作。
+- 基线在首次计划时记录。候选为排序相对路径、权限与文件 SHA-256 组成的清单摘要，覆盖未提交及未跟踪文件，只忽略根 `.git`，不采信项目忽略规则。不包含空目录或 Git 元数据；仅适合普通小仓库（上限 20,000 项/128 MiB），不跟随链接。证据在所有者 `evidence/`，不进入候选。工作区变更时旧报告不参与新验收。执行成功与 verdict 分开；检查内容绑定见 `src/domain/evidence.ts`。验收不是部署许可。
+- 生产宿主缺乏完整可核验字段时返回 unknown/UNSUPPORTED 或阻塞，不从模型文本补全。`worker-show` 的 projection.provider.id 是 Agent 类型，不能作为 API provider；sourceIdentity 是输出源标识，不证明会话独立。查询依据见 [Worker 投影](https://github.com/stablyai/orca/blob/c26a004ff713b0a968787bddaef27c79f960eec3/src/shared/orchestration/fleet/orchestration-fleet-worker-projection.ts)、[任务](https://github.com/stablyai/orca/blob/c26a004ff713b0a968787bddaef27c79f960eec3/src/cli/orchestration/tasks/task-agent-views.ts)、[派发](https://github.com/stablyai/orca/blob/5d23475084a8d0c17e2d12a50ee3edc9a1efcf76/src/cli/orchestration/workers/worker-output.ts)、[审批](https://github.com/stablyai/orca/blob/5d23475084a8d0c17e2d12a50ee3edc9a1efcf76/src/cli/orchestration/workers/worker-terminal-handlers.ts)。公开源码是契约参考，不是本机成功样本。

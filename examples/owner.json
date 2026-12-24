@@ -1,0 +1,16 @@
+{
+  "scope": {"host_id":"local", "project_id":"project-example", "repo_id":"repo-example", "workspace_id":"repo-example::/absolute/test-repo", "run_id":"run_example"},
+  "project_ref":"demo", "allowed_plan_id":"review-qa", "creator":"local-owner",
+  "root":"/absolute/test-repo", "orca":"/absolute/bin/orca",
+  "writes":false, "dispatch":false, "policyVersion":"v2", "pollSeconds":10,
+  "policy":{"mode":"suggest","gitStatus":"off","until":0},
+  "profiles":{
+    "development":{"agent":"dsh","model":"claude-opus-5-5","account":"dev"},
+    "review":{"agent":"omp","model":"gpt-6.1-sol","account":"review"}
+  },
+  "checks":[
+    {"id":"review","kind":"review","platform":"darwin","command":["node","--permission","--allow-fs-read=.","-e","console.log(require('./math.cjs')(2,3))"]},
+    {"id":"spec","kind":"qa","platform":"darwin","command":["node","--permission","--allow-fs-read=.","-e","const add=require('./math.cjs');const out=[add(2,3),add(-1,1)];console.log(JSON.stringify(out));if(out[0]!==5||out[1]!==0)process.exit(1)"]}
+  ],
+  "budget":{"repairs":2,"retries":2,"seconds":3600,"starts":10,"totalRetries":4}
+}

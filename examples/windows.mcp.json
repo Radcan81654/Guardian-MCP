@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "guardian": {
+      "command": "C:\\Tools\\node\\node.exe",
+      "args": ["C:\\Tools\\Guardian\\dist\\src\\cli\\main.js", "serve", "C:\\Private\\GuardianRun"]
+    }
+  }
+}
