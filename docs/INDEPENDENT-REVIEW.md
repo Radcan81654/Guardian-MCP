@@ -59,11 +59,13 @@ FenceReview：F 的候选哈希一致，`node --test dist/tests/integration/*.te
 交给已授权的干净会话，使用任务书 §9 原提示词。锁定测试报告中的交付候选（当前 H），只读源码，在隔离副本安装并执行 README 回归及哈希；另写至少一个不修改候选的新反例。记录独立会话和实际模型的可信来源、平台、候选哈希、命令、退出码、产物、A01–A16 结论和剩余限制。不能确认模型时填写 unknown，不能把工程复核升级为 OMP/Sol 实机验收。未授权计费或跨项目操作，禁止直接批准、发布或变更真实配置。
 ## 候选 H：旧格式迁移与事务回滚边界
 
-FinalRecoveryH（H）：候选 `4bfbf7f7bc0f90cb579ca4147c2a2568ae56e2873d05c401b0d4d1c2972846c8` 哈希一致，42 文件匹配。`dist/tests/integration/*.test.js` 退出 0，38/38 无跳过。另执行主进程提供的两个一次性反例。
+FinalRecoveryH（H）：候选 `4bfbf7f7bc0f90cb579ca4147c2a2568ae56e2873d05c401b0d4d1c2972846c8` 哈希一致，42 文件匹配。静态审查结论 correct，置信度 0.96。平台 darwin arm64，Node 24.24.0，环境标识 aizex/gpt-6.3-astra；Guardian/Orca 实际运行模型 unknown。
 
-**旧库冒烟**：注入 schema 1 的 blocked/POLICY_BLOCKED + retryAt + retryAfterMs，排队 pause，重开 Controller，tick 后退避字段清除、pause succeeded、stage/reason 不变、不重派，退出 0。
+**执行限制**：FinalRecoveryH 自身无法运行 Node；`dist/tests/integration/*.test.js` 38/38 和事务回滚边界反例（TEMP TRIGGER 强制中止）均由主进程在本会话执行后传入 reviewer，不满足任务书 §8 A16"另一会话独立重跑测试"的定义。
 
-**事务回滚边界**：在同一临时库安装 SQLite TEMP TRIGGER BEFORE UPDATE 强制首两次 tick 回滚；验证触发器存在期间 retryAt/retryAfterMs 保留、pause 仍 queued；DROP 触发器后 tick 成功完成规范化并消费 pause；第二连接尝试恢复退避字段被 CONTROL_PENDING 拒绝；resume + 90 000 ms 时钟推进：stage=blocked、reason=POLICY_BLOCKED、retryAt=undefined、starts=1、retries=0、host.launches=1。退出 0，全部断言通过。
+**旧库冒烟（主进程执行）**：注入 schema 1 的 blocked/POLICY_BLOCKED + retryAt + retryAfterMs，排队 pause，重开 Controller，tick 后退避字段清除、pause succeeded、stage/reason 不变、不重派，退出 0。
 
-结论：**correct**，置信度 0.96。平台 darwin arm64，Node 24.24.0，环境标识 aizex/gpt-6.3-astra；Guardian/Orca 实际运行模型 unknown。A16 升级为 PASS。
+**事务回滚边界（主进程执行）**：TEMP TRIGGER BEFORE UPDATE 强制首两次 tick 回滚，触发器期间 retryAt/retryAfterMs 保留、pause 仍 queued；DROP 后 tick 完成规范化并消费 pause；第二连接恢复退避字段被 CONTROL_PENDING 拒绝；resume+90s：stage=blocked、reason=POLICY_BLOCKED、starts=1、retries=0、host.launches=1。退出 0。
+
+A16 状态：**BLOCKED**。需具备 Node 执行权限的独立会话在隔离副本重跑 `npm ci --ignore-scripts --no-audit --no-fund` + `npm run check`（53/53）+ `node dist/tests/candidate.js`（哈希匹配）+ 至少一个新反例，均退出 0 后方可升级为 PASS。
 

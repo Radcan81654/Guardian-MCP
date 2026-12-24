@@ -36,7 +36,7 @@ macOS / darwin arm64，Node 24.24.0，npm 11.19.0，SQLite 内建。以下命令
 |A13|BLOCKED platform_live|I/R/L 仅 macOS arm64，Windows 未执行|
 |A14|PASS unit/local_live（本机范围）|R `integration/security`、`e2e/review`、`contract/orca`：敏感内容、注入、配置篡改、链接与权限拒绝。未修改全局、正式 Bot 或其他项目；不是同 UID 防篡改证明|
 |A15|PASS simulated / local_live 只读范围|R `contract/orca`、`unit/profiles`：缺失字段不当成功，无 agentWait 不等于 null，BOM/CRLF/中文/截断/超时/非零；L 真实版本探测。无旧宿主实机与真实写入样本|
-|A16|PASS independent_review|[复核材料](INDEPENDENT-REVIEW.md)。FinalReviewG 发现 P2，修复至 H。FinalRecoveryH：correct，置信度 0.96；38/38 integration PASS，退出 0；事务回滚边界反例（TEMP TRIGGER 强制中止）退出 0，所有断言通过。|
+|A16|BLOCKED independent_review|[复核材料](INDEPENDENT-REVIEW.md)。FinalReviewG 发现 P2，修复至 H。FinalRecoveryH 对候选 H 完成静态审查并给出 correct 结论（置信度 0.96），但 reviewer 自身无法执行 Node；38/38 integration 和事务回滚边界反例均由主进程代跑后传入，不满足任务书 §8 A16"另一会话独立重跑测试"的要求。需具备 Node 执行权限的独立会话在隔离副本重跑 `npm ci` + `npm run check` + 候选命令 + 至少一个新反例后方可升级。|
 
 A08 干净运行记录：业务候选 `e1745075a81552352197c1ca58c7bdb3dfd125cb11993652a448e1e82dafd708`，`examples/owner.json` 的 `checks[id=spec].command`，即 `node --permission --allow-fs-read=. -e "const add=require('./math.cjs');const out=[add(2,3),add(-1,1)];console.log(JSON.stringify(out));if(out[0]!==5||out[1]!==0)process.exit(1)"`，退出 0，证据 SHA-256 `75e491652bae73591a7a55e29ca97f5230c82ca91522d213a9c12f13143d5464`。
 
@@ -57,7 +57,7 @@ ORCA_LIVE_VERIFIED=UNVERIFIED
 AUTOMATED_APPROVAL_VERIFIED=UNVERIFIED
 RECOVERY_LIVE_VERIFIED=UNVERIFIED
 CROSS_PLATFORM_VERIFIED=UNVERIFIED
-INDEPENDENT_REVIEW_VERIFIED=VERIFIED_H
+INDEPENDENT_REVIEW_VERIFIED=UNVERIFIED
 ```
 
 ENGINE 仅表示本地引擎及其替身契约验证。原生适配未完成真实审批、模型身份、审查报告、重试依据和回执对账；不能将此版本当作无人值守生产系统。解阻流程见 [恢复手册](RECOVERY-RUNBOOK.md)。
