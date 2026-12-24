@@ -9,10 +9,10 @@
 | 组件 | 版本 | 说明 |
 |---|---|---|
 | Node.js | **24.24.0** | 见 `.node-version`；测试使用内置 `node:sqlite`，不需要外部数据库 |
-| npm | **11.19.0** | 随 Node 24 分发；不要省略 optional dependencies |
+| npm | **11.19.0** | 本机回归时实测的版本；不同 Node 24 补丁版可能附带不同 npm，只需满足安装 optional dependencies 即可 |
 | Orca CLI | **1.4.316** | `orca --version` 核实；`local-live` 验证需要安装 |
 | DSH | **0.3.0-rc.1** | `dsh --version`；ACP stdio 适配层，真实派发的解阻前提之一 |
-| OMP | **18.13.1** | `omp --version`；默认模型为 claude-opus-5-5，非目标 Sol，真实 Review 链路待解阻 |
+| OMP | **18.13.1** | `omp --version`；本机 Orca `agent models` 目录默认项为 claude-opus-5-5（非目标 Sol），真实 Review 链路待解阻；OMP 18.13.1 自身的默认模型目录可能不同 |
 | SQLite | **3.54.1** | Node 内建，无需单独安装 |
 
 其他版本未经测试。Node 26.x 预装于本机但项目锁定 24；通过版本管理器（fnm/nvm/volta）切换后再安装依赖。
